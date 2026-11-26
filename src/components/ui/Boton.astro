@@ -10,13 +10,14 @@
 */
 
 interface Props {
+  id?: string;
   href?: string;
   variante?: "primario" | "secundario";
   type?: "button" | "submit";
   class?: string;
 }
 
-const { href, variante = "primario", type = "button", class: extra } = Astro.props;
+const { id, href, variante = "primario", type = "button", class: extra } = Astro.props;
 
 const base =
   "inline-flex items-center justify-center gap-2 rounded-full border border-texto px-6 py-3 text-sm font-semibold tracking-wide transition hover:-translate-y-0.5 hover:shadow-suave active:translate-y-0 motion-reduce:transition-none motion-reduce:hover:translate-y-0";
@@ -27,14 +28,12 @@ const variantes = {
 };
 ---
 
-{
-  href ? (
-    <a href={href} class:list={[base, variantes[variante], extra]}>
-      <slot />
-    </a>
-  ) : (
-    <button type={type} class:list={[base, variantes[variante], extra]}>
-      <slot />
-    </button>
-  )
-}
+{href ? (
+  <a id={id} href={href} class:list={[base, variantes[variante], extra]}>
+    <slot />
+  </a>
+) : (
+  <button id={id} type={type} class:list={[base, variantes[variante], extra]}>
+    <slot />
+  </button>
+)}
