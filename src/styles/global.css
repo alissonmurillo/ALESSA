@@ -1,0 +1,100 @@
+/*
+  Hoja de estilos global de ALESSA.
+  Aquí viven las decisiones de diseño (tokens): colores, tipografías, forma y sombra.
+  Los componentes NO definen colores propios: usan las clases que salen de aquí
+  (bg-fondo, text-texto, bg-marca, border-borde, font-titulo...).
+*/
+
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------
+   1. Tipografías locales (carpeta public/fonts/)
+   --------------------------------------------------------------- */
+
+@font-face {
+  font-family: "Playfair Display SC";
+  src: url("/fonts/PlayfairDisplaySC-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Playfair Display SC";
+  src: url("/fonts/PlayfairDisplaySC-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/Inter-Variable.ttf") format("truetype");
+  font-weight: 100 900; /* fuente variable: todos los grosores en un archivo */
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ---------------------------------------------------------------
+   2. Tokens de diseño (paleta del plan de marca)
+   --color-marca -> bg-marca, text-marca, border-marca
+   --------------------------------------------------------------- */
+
+@theme {
+  --color-*: initial;
+
+  --color-fondo: #fff7f0; /* fondo de toda la página */
+  --color-superficie: #f4c2c2; /* tarjetas y bloques destacados */
+  --color-texto: #2b2b2b; /* texto principal */
+  --color-texto-suave: #461312; /* texto secundario y etiquetas */
+  --color-borde: #7a7d3e; /* líneas y bordes */
+  --color-marca: #ed809d; /* color principal: botones y resaltados */
+  --color-marca-contraste: #2b2b2b; /* texto encima de marca */
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-titulo: "Playfair Display SC", ui-serif, Georgia, serif;
+
+  --radius-tarjeta: 1rem; /* esquinas de tarjetas e imágenes: 16px */
+  --shadow-suave: 0 4px 12px rgb(0 0 0 / 0.12);
+}
+
+/* ---------------------------------------------------------------
+   3. Estilos base
+   --------------------------------------------------------------- */
+
+@layer base {
+  html {
+    @apply bg-fondo font-sans text-texto antialiased;
+    scroll-padding-top: 5rem; /* el encabezado fijo no tapa los enlaces #ancla */
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-titulo);
+    text-wrap: balance;
+  }
+
+  ::selection {
+    @apply bg-marca text-marca-contraste;
+  }
+
+  /* Foco visible para quien navega con teclado. No lo quites. */
+  :focus-visible {
+    outline: 3px solid var(--color-texto);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  /* Estado inicial de las animaciones (ver src/scripts/animaciones.ts). */
+  html.animar [data-revelar],
+  html.animar [data-revelar-cascada] > * {
+    opacity: 0;
+  }
+}
+--color-acento: #c9c769; /* etiquetas "Oferta" y detalles */

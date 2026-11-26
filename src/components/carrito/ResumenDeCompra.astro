@@ -1,0 +1,145 @@
+---
+/*
+  Resumen de compra: calcula Subtotal y Total del carrito y procesa la confirmación del pedido.
+*/
+import Boton from "../ui/Boton.astro";
+import { sitio } from "../../datos/sitio";
+---
+
+<section id="resumen-de-compra" class="bg-fondo" data-correo={sitio.correo}>
+  <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 md:pb-20">
+    <div
+      class="rounded-tarjeta border border-borde bg-superficie p-6 md:ml-auto md:max-w-md"
+      data-revelar
+    >
+      <div id="bloque-resumen">
+        <h2 class="font-sans text-xl font-semibold">Resumen de compra</h2>
+        <dl class="mt-4 flex flex-col gap-2">
+          <div class="flex justify-between">
+            <dt>Subtotal</dt>
+            <dd id="resumen-subtotal">$0.00</dd>
+          </div>
+          <div class="flex justify-between border-t border-borde pt-3 font-semibold">
+            <dt>Total</dt>
+            <dd id="resumen-total">$0.00</dd>
+          </div>
+        </dl>
+        <p id="aviso-resumen" class="mt-3 hidden text-sm text-texto-suave">
+          Agrega al menos una prenda para finalizar tu compra.
+        </p>
+        <div id="contenedor-finalizar" class="mt-6">
+          <Boton type="button" class="w-full">
+            Finalizar compra
+          </Boton>
+        </div>
+        <button
+          type="button"
+          id="vaciar-carrito"
+          class="mt-3 hidden w-full text-center text-sm text-texto-suave underline underline-offset-4"
+        >
+          Vaciar carrito
+        </button>
+      </div>
+
+      <div id="confirmacion-compra" class="hidden" role="status" aria-live="polite">
+        <h2 class="font-sans text-xl font-semibold">¡Pedido confirmado!</h2>
+        <p id="confirmacion-detalle" class="mt-2 text-sm text-texto-suave"></p>
+        <p class="mt-3 text-sm">
+          Tu pedido quedó registrado en modo demostración. Si deseas coordinarlo directamente,
+          también puedes enviarlo por correo.
+        </p>
+        <div class="mt-6 flex flex-col gap-3">
+          <Boton id="enviar-pedido" href="/mujer" class="w-full">
+            Seguir comprando
+          </Boton>
+          <a
+            id="enlace-correo-pedido"
+            href={`mailto:${sitio.correo}`}
+            class="text-center text-sm font-semibold underline underline-offset-4"
+          >
+            Enviar detalle por correo
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import {
+    calcularSubtotal,
+    contarItems,
+    EVENTO_CARRITO,
+    formatearPrecio,
+    obtenerCarrito,
+    vaciarCarrito,
+  } from "../../datos/carrito";
+
+  const seccion = document.getElementById("resumen-de-compra");
+  const correoTienda = seccion?.dataset.correo ?? "";
+
+  const subtotalEl = document.getElementById("resumen-subtotal");
+  const totalEl = document.getElementById("resumen-total");
+  const avisoEl = document.getElementById("aviso-resumen");
+  const btnFinalizar = document.querySelector<HTMLButtonElement>("#contenedor-finalizar button");
+  const btnVaciar = document.getElementById("vaciar-carrito");
+
+  const bloqueResumen = document.getElementById("bloque-resumen");
+  const confirmacion = document.getElementById("confirmacion-compra");
+  const confirmacionDetalle = document.getElementById("confirmacion-detalle");
+  const enlaceCorreo = document.querySelector<HTMLAnchorElement>("#enlace-correo-pedido");
+
+  const actualizarResumen = () => {
+    const items = obtenerCarrito();
+    const subtotal = calcularSubtotal(items);
+    const textoTotal = formatearPrecio(subtotal);
+
+    if (subtotalEl) subtotalEl.textContent = textoTotal;
+    if (totalEl) totalEl.textContent = textoTotal;
+    btnVaciar?.classList.toggle("hidden", items.length === 0);
+
+    if (items.length > 0) {
+      avisoEl?.classList.add("hidden");
+    }
+  };
+
+  btnVaciar?.addEventListener("click", () => {
+    vaciarCarrito();
+  });
+
+  btnFinalizar?.addEventListener("click", () => {
+    const items = obtenerCarrito();
+    if (items.length === 0) {
+      avisoEl?.classList.remove("hidden");
+      return;
+    }
+
+    const total = calcularSubtotal(items);
+    const cantidad = contarItems(items);
+    const lineas = items
+      .map(
+        (item) =>
+          `- ${item.nombre} (Talla ${item.talla}) x${item.cantidad}: ${formatearPrecio(item.precio * item.cantidad)}`,
+      )
+      .join("\n");
+
+    if (confirmacionDetalle) {
+      confirmacionDetalle.textContent = `${cantidad} ${cantidad === 1 ? "prenda" : "prendas"} · Total: ${formatearPrecio(total)}`;
+    }
+    if (enlaceCorreo) {
+      const asunto = encodeURIComponent("Nuevo pedido - ALESSA");
+      const cuerpo = encodeURIComponent(
+        `Hola ALESSA, quiero confirmar el siguiente pedido:\n\n${lineas}\n\nTotal: ${formatearPrecio(total)}`,
+      );
+      enlaceCorreo.href = `mailto:${correoTienda}?subject=${asunto}&body=${cuerpo}`;
+    }
+
+    bloqueResumen?.classList.add("hidden");
+    confirmacion?.classList.remove("hidden");
+    vaciarCarrito();
+  });
+
+  actualizarResumen();
+  window.addEventListener(EVENTO_CARRITO, actualizarResumen);
+  window.addEventListener("storage", actualizarResumen);
+</script>

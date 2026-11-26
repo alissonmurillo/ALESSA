@@ -1,0 +1,145 @@
+---
+/*
+  Catálogo reutilizable (Mujer, Hombre, Nuevas llegadas y Ofertas).
+  Contiene el <h1> de la página. Los filtros y el orden son solo visuales por ahora.
+
+  Uso:  <Catalogo titulo="Mujer" />
+        <Catalogo titulo="Ofertas" oferta />
+*/
+import TarjetaProducto from "../ui/TarjetaProducto.astro";
+import { productos } from "../../datos/productos";
+
+interface Props {
+  titulo: string;
+  oferta?: boolean;
+}
+
+const { titulo, oferta = false } = Astro.props;
+const clave = titulo.toLowerCase().replace(/\s+/g, "-");
+
+const tallas = ["XS", "S", "M", "L"];
+const colores = [
+  { nombre: "Rosa", clase: "bg-marca" },
+  { nombre: "Rosa claro", clase: "bg-superficie" },
+  { nombre: "Oliva", clase: "bg-borde" },
+  { nombre: "Vino", clase: "bg-texto-suave" },
+  { nombre: "Carbón", clase: "bg-texto" },
+];
+const campo = "mt-2 w-full rounded-full border border-borde bg-fondo px-4 py-2 text-sm";
+---
+
+<section id="catalogo" class="bg-fondo">
+  <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-16">
+    <h1 class="text-4xl font-bold tracking-tight md:text-5xl" data-revelar>
+      {titulo}
+    </h1>
+
+    <!-- Botones solo para celular -->
+    <div class="mt-6 grid grid-cols-2 gap-3 md:hidden">
+      <button
+        type="button"
+        data-alternar="panel-filtros"
+        aria-expanded="false"
+        aria-controls="panel-filtros"
+        class="rounded-full border border-texto px-4 py-2 text-sm font-semibold"
+      >
+        Filtrar
+      </button>
+      <button
+        type="button"
+        data-alternar="panel-orden"
+        aria-expanded="false"
+        aria-controls="panel-orden"
+        class="rounded-full border border-texto px-4 py-2 text-sm font-semibold"
+      >
+        Ordenar
+      </button>
+    </div>
+
+    <div class="mt-6 md:mt-10 md:grid md:grid-cols-[14rem_1fr] md:gap-8">
+      <aside id="panel-filtros" class="hidden md:block" aria-label="Filtros">
+        <h2 class="font-sans text-lg font-semibold">Filtros</h2>
+        <form class="mt-4 flex flex-col gap-5 rounded-tarjeta border border-borde bg-superficie p-5">
+          <div>
+            <label for={`categoria-${clave}`} class="text-sm font-semibold">
+              Categoría
+            </label>
+            <select id={`categoria-${clave}`} class={campo}>
+              <option>Todas</option>
+            </select>
+          </div>
+          <fieldset>
+            <legend class="text-sm font-semibold">Talla</legend>
+            <div class="mt-2 flex flex-wrap gap-2">
+              {tallas.map((talla) => (
+                <label class="cursor-pointer">
+                  <input type="checkbox" class="peer sr-only" />
+                  <span class="inline-block rounded-full border border-texto bg-fondo px-3 py-1 text-sm peer-checked:bg-texto peer-checked:text-fondo peer-focus-visible:outline-3">
+                    {talla}
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <div>
+            <label for={`precio-${clave}`} class="text-sm font-semibold">
+              Precio
+            </label>
+            <select id={`precio-${clave}`} class={campo}>
+              <option>Todos</option>
+            </select>
+          </div>
+          <fieldset>
+            <legend class="text-sm font-semibold">Color</legend>
+            <div class="mt-2 flex flex-wrap gap-3">
+              {colores.map((color) => (
+                <label class="cursor-pointer">
+                  <input type="checkbox" class="peer sr-only" />
+                  <span class="sr-only">{color.nombre}</span>
+                  <span
+                    class:list={[
+                      "block size-7 rounded-full border border-texto peer-checked:outline-3 peer-checked:outline-offset-2 peer-checked:outline-texto peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2",
+                      color.clase,
+                    ]}
+                    aria-hidden="true"
+                  />
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </form>
+      </aside>
+
+      <div class="mt-6 md:mt-0">
+        <div id="panel-orden" class="hidden md:flex md:justify-end">
+          <div class="w-full md:w-64">
+            <label for={`orden-${clave}`} class="text-sm font-semibold">
+              Ordenar por
+            </label>
+            <select id={`orden-${clave}`} class={campo}>
+              <option>Más recientes</option>
+            </select>
+          </div>
+        </div>
+
+        <ul class="mt-6 grid grid-cols-2 gap-4 md:gap-6 lg:grid-cols-3" data-revelar-cascada>
+          {productos.map((producto) => (
+            <li>
+              <TarjetaProducto producto={producto} oferta={oferta} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>("[data-alternar]").forEach((boton) => {
+    boton.addEventListener("click", () => {
+      const panel = document.getElementById(boton.dataset.alternar ?? "");
+      const oculto = panel?.classList.toggle("hidden");
+      boton.setAttribute("aria-expanded", String(!oculto));
+    });
+  });
+</script>

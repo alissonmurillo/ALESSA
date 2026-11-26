@@ -1,0 +1,59 @@
+---
+/*
+  Colecciones destacadas: recuadros con imagen que llevan a cada catálogo.
+  En celular se ven Mujer y Nuevas llegadas; en computadora se suma Ofertas.
+*/
+import { Image } from "astro:assets";
+import Seccion from "../ui/Seccion.astro";
+import ropa1 from "../../assets/ropa1.jpg";
+import ropa2 from "../../assets/ropa2.jpg";
+import ropa3 from "../../assets/ropa3.jpg";
+
+const colecciones = [
+  {
+    nombre: "Mujer",
+    href: "/mujer",
+    imagen: ropa2,
+    alt: "Colección Mujer: conjuntos color crema",
+    extra: "",
+  },
+  {
+    nombre: "Nuevas llegadas",
+    href: "/nuevas-llegadas",
+    imagen: ropa3,
+    alt: "Colección Nuevas llegadas: chaqueta y jean de mezclilla",
+    extra: "",
+  },
+  {
+    nombre: "Ofertas",
+    href: "/ofertas",
+    imagen: ropa1,
+    alt: "Colección Ofertas: blusa y pantalón",
+    extra: "hidden md:block",
+  },
+];
+---
+
+<Seccion id="colecciones-destacadas" titulo="Colecciones destacadas" fondo="superficie">
+  <ul class="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6" data-revelar-cascada>
+    {colecciones.map((coleccion) => (
+      <li class={coleccion.extra}>
+        <a
+          href={coleccion.href}
+          class="group relative block overflow-hidden rounded-tarjeta border border-borde"
+        >
+          <Image
+            src={coleccion.imagen}
+            alt={coleccion.alt}
+            widths={[400, 800]}
+            sizes="(min-width: 768px) 33vw, 50vw"
+            class="aspect-[4/5] w-full object-cover transition duration-500 group-hover:scale-105 motion-reduce:transition-none"
+          />
+          <span class="absolute inset-x-3 bottom-3 rounded-full bg-fondo px-4 py-2 text-center text-sm font-semibold md:text-base">
+            {coleccion.nombre}
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</Seccion>

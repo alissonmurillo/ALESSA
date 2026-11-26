@@ -1,0 +1,20 @@
+---
+/*
+  Más vendidos: tarjetas de producto. Datos en src/datos/productos.ts.
+*/
+import Seccion from "../ui/Seccion.astro";
+import TarjetaProducto from "../ui/TarjetaProducto.astro";
+import { productos } from "../../datos/productos";
+---
+
+<Seccion id="mas-vendidos" titulo="Más vendidos">
+  <ul class="grid grid-cols-2 gap-4 md:gap-6 lg:grid-cols-4" data-revelar-cascada>
+    {
+      productos.slice(0, 4).map((producto) => (
+        <li>
+          <TarjetaProducto producto={producto} />
+        </li>
+      ))
+    }
+  </ul>
+</Seccion>

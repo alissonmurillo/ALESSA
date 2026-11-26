@@ -1,0 +1,42 @@
+---
+/*
+  Pie de página: nombre, eslogan, contacto y redes. Datos en src/datos/sitio.ts.
+*/
+import { sitio } from "../datos/sitio";
+
+const anio = new Date().getFullYear();
+---
+
+<footer class="border-t border-borde bg-superficie text-texto">
+  <div class="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-10 sm:px-6 md:flex-row md:items-start md:justify-between">
+    <div>
+      <p class="font-titulo text-2xl font-bold">{sitio.nombre}</p>
+      <p class="mt-1 text-texto-suave">{sitio.eslogan}</p>
+    </div>
+
+    <ul class="flex flex-col gap-2 text-sm md:flex-row md:gap-6" aria-label="Redes sociales">
+      {sitio.redes.map((red) => (
+        <li>
+          <a
+            href={red.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-medium underline underline-offset-4 hover:decoration-2"
+          >
+            {red.nombre}
+          </a>
+        </li>
+      ))}
+      <li>
+        <a href={`mailto:${sitio.correo}`} class="font-medium underline underline-offset-4 hover:decoration-2">
+          {sitio.correo}
+        </a>
+      </li>
+    </ul>
+  </div>
+  <div class="border-t border-borde">
+    <p class="mx-auto max-w-7xl px-4 py-4 text-xs text-texto-suave sm:px-6">
+      © {anio} {sitio.nombre}. Todos los derechos reservados.
+    </p>
+  </div>
+</footer>

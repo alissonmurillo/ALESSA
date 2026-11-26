@@ -1,0 +1,117 @@
+---
+/*
+  Productos seleccionados. Contiene el <h1> de la página Carrito.
+  Lee los productos guardados en el navegador y permite cambiar cantidades o quitarlos.
+*/
+import Boton from "../ui/Boton.astro";
+---
+
+<section id="productos-seleccionados" class="bg-fondo">
+  <div class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 md:pt-16">
+    <h1 class="text-4xl font-bold tracking-tight md:text-5xl" data-revelar>
+      Carrito
+    </h1>
+    <h2 class="mt-8 font-sans text-xl font-semibold">Productos seleccionados</h2>
+
+    <div
+      id="carrito-vacio"
+      class="mt-6 hidden rounded-tarjeta border border-borde bg-superficie p-8 text-center"
+    >
+      <p class="text-base font-medium">Tu carrito está vacío por ahora.</p>
+      <div class="mt-4">
+        <Boton href="/mujer">Explorar catálogo</Boton>
+      </div>
+    </div>
+
+    <ul id="lista-carrito" class="mt-4 flex flex-col gap-4"></ul>
+  </div>
+</section>
+
+<script>
+  import {
+    actualizarCantidad,
+    eliminarDelCarrito,
+    EVENTO_CARRITO,
+    formatearPrecio,
+    obtenerCarrito,
+  } from "../../datos/carrito";
+
+  const lista = document.getElementById("lista-carrito");
+  const vacio = document.getElementById("carrito-vacio");
+
+  const renderizarLista = () => {
+    if (!lista || !vacio) return;
+    const items = obtenerCarrito();
+
+    lista.textContent = "";
+    vacio.classList.toggle("hidden", items.length > 0);
+
+    items.forEach((item, indice) => {
+      const li = document.createElement("li");
+      li.className =
+        "flex flex-wrap items-center gap-4 rounded-tarjeta border border-borde p-3 md:flex-nowrap md:gap-6 md:p-4";
+
+      const img = document.createElement("img");
+      img.src = item.imagen;
+      img.alt = item.alt;
+      img.className = "size-20 shrink-0 rounded-tarjeta object-cover md:size-24";
+
+      const info = document.createElement("div");
+      info.className = "min-w-0 flex-1";
+
+      const titulo = document.createElement("h3");
+      titulo.className = "font-sans text-base font-semibold";
+      titulo.textContent = item.oferta ? `${item.nombre} (Oferta)` : item.nombre;
+
+      const detalle = document.createElement("p");
+      detalle.className = "mt-1 text-sm text-texto-suave";
+      detalle.textContent = `Talla: ${item.talla} · ${formatearPrecio(item.precio)} c/u`;
+
+      const controles = document.createElement("div");
+      controles.className = "mt-3 flex flex-wrap items-center gap-3";
+
+      const grupoCantidad = document.createElement("div");
+      grupoCantidad.className = "inline-flex items-center rounded-full border border-texto";
+
+      const btnMenos = document.createElement("button");
+      btnMenos.type = "button";
+      btnMenos.className = "size-9 rounded-full text-lg";
+      btnMenos.setAttribute("aria-label", `Disminuir cantidad de ${item.nombre}`);
+      btnMenos.textContent = "−";
+      btnMenos.addEventListener("click", () => actualizarCantidad(indice, -1));
+
+      const spanCantidad = document.createElement("span");
+      spanCantidad.className = "w-8 text-center text-sm font-semibold";
+      spanCantidad.textContent = String(item.cantidad);
+
+      const btnMas = document.createElement("button");
+      btnMas.type = "button";
+      btnMas.className = "size-9 rounded-full text-lg";
+      btnMas.setAttribute("aria-label", `Aumentar cantidad de ${item.nombre}`);
+      btnMas.textContent = "+";
+      btnMas.addEventListener("click", () => actualizarCantidad(indice, 1));
+
+      grupoCantidad.append(btnMenos, spanCantidad, btnMas);
+
+      const btnQuitar = document.createElement("button");
+      btnQuitar.type = "button";
+      btnQuitar.className = "text-sm text-texto-suave underline underline-offset-4";
+      btnQuitar.textContent = "Quitar";
+      btnQuitar.addEventListener("click", () => eliminarDelCarrito(indice));
+
+      controles.append(grupoCantidad, btnQuitar);
+      info.append(titulo, detalle, controles);
+
+      const totalItem = document.createElement("p");
+      totalItem.className = "ml-auto font-semibold";
+      totalItem.textContent = formatearPrecio(item.precio * item.cantidad);
+
+      li.append(img, info, totalItem);
+      lista.append(li);
+    });
+  };
+
+  renderizarLista();
+  window.addEventListener(EVENTO_CARRITO, renderizarLista);
+  window.addEventListener("storage", renderizarLista);
+</script>

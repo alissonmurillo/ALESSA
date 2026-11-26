@@ -1,0 +1,40 @@
+---
+/*
+  Botón reutilizable (forma de píldora, como Rare Beauty).
+  - Con `href` se dibuja como enlace <a>.
+  - Sin `href` se dibuja como <button> (por ejemplo, en un formulario).
+
+  Uso:
+    <Boton href="/mujer">Ver Mujer</Boton>
+    <Boton variante="secundario" href="/contacto">Escríbenos</Boton>
+*/
+
+interface Props {
+  href?: string;
+  variante?: "primario" | "secundario";
+  type?: "button" | "submit";
+  class?: string;
+}
+
+const { href, variante = "primario", type = "button", class: extra } = Astro.props;
+
+const base =
+  "inline-flex items-center justify-center gap-2 rounded-full border border-texto px-6 py-3 text-sm font-semibold tracking-wide transition hover:-translate-y-0.5 hover:shadow-suave active:translate-y-0 motion-reduce:transition-none motion-reduce:hover:translate-y-0";
+
+const variantes = {
+  primario: "bg-marca text-marca-contraste hover:bg-marca/85",
+  secundario: "bg-fondo text-texto hover:bg-superficie",
+};
+---
+
+{
+  href ? (
+    <a href={href} class:list={[base, variantes[variante], extra]}>
+      <slot />
+    </a>
+  ) : (
+    <button type={type} class:list={[base, variantes[variante], extra]}>
+      <slot />
+    </button>
+  )
+}

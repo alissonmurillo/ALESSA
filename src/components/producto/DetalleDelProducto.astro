@@ -1,0 +1,275 @@
+---
+/*
+  Detalle del producto: galería, nombre, precio, tallas, cantidad y botón para agregar al carrito.
+  Lee ?id=... (y &oferta=1 si viene de Ofertas) de la URL.
+*/
+import { Image, getImage } from "astro:assets";
+import Boton from "../ui/Boton.astro";
+import { productos } from "../../datos/productos";
+
+const producto = productos[0];
+const galeria = productos.slice(0, 3);
+const tallas = ["XS", "S", "M", "L"];
+
+const catalogoSerializado = await Promise.all(
+  productos.map(async (item, indice) => {
+    const mini = await getImage({ src: item.imagen, width: 320 });
+    const indiceFoto = galeria.findIndex((g) => g.imagen.src === item.imagen.src);
+    return {
+      id: item.id,
+      nombre: item.nombre,
+      precio: item.precio,
+      precioOferta: item.precioOferta ?? "",
+      alt: item.alt,
+      imagen: mini.src,
+      fotoIndice: indiceFoto >= 0 ? indiceFoto : indice % galeria.length,
+    };
+  }),
+);
+---
+
+<section
+  id="detalle-del-producto"
+  class="bg-fondo"
+  data-catalogo={JSON.stringify(catalogoSerializado)}
+>
+  <div class="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-2 md:gap-12 md:py-16">
+    <div data-revelar>
+      <div class="overflow-hidden rounded-tarjeta border border-borde bg-superficie">
+        {galeria.map((foto, indice) => (
+          <Image
+            src={foto.imagen}
+            alt={foto.alt}
+            widths={[480, 900]}
+            sizes="(min-width: 768px) 50vw, 100vw"
+            loading={indice === 0 ? "eager" : "lazy"}
+            data-foto={indice}
+            class:list={["aspect-[4/5] w-full object-cover", indice !== 0 && "hidden"]}
+          />
+        ))}
+      </div>
+      <ul class="mt-4 flex gap-3">
+        {galeria.map((foto, indice) => (
+          <li>
+            <button
+              type="button"
+              data-miniatura={indice}
+              aria-label={`Ver foto ${indice + 1}`}
+              aria-pressed={indice === 0 ? "true" : "false"}
+              class="overflow-hidden rounded-tarjeta border border-borde aria-pressed:border-2 aria-pressed:border-texto"
+            >
+              <Image
+                src={foto.imagen}
+                alt=""
+                widths={[120, 240]}
+                sizes="80px"
+                class="size-16 object-cover md:size-20"
+              />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div data-revelar>
+      <h1 id="detalle-nombre" class="text-3xl font-bold tracking-tight md:text-4xl">
+        {producto.nombre}
+      </h1>
+      <p id="detalle-precio" class="mt-2 text-2xl text-texto-suave">
+        {producto.precio}
+      </p>
+      <p class="mt-4 text-lg">Ropa cómoda y moderna para tu día a día.</p>
+
+      <fieldset class="mt-8">
+        <legend class="text-sm font-semibold">Seleccionar talla</legend>
+        <div class="mt-3 flex flex-wrap gap-3" id="tallas">
+          {tallas.map((talla, indice) => (
+            <button
+              type="button"
+              aria-pressed={indice === 0 ? "true" : "false"}
+              class="min-w-12 rounded-full border border-texto bg-fondo px-4 py-2 text-sm font-semibold aria-pressed:bg-texto aria-pressed:text-fondo"
+            >
+              {talla}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+
+      <div class="mt-8">
+        <p class="text-sm font-semibold" id="etiqueta-cantidad">
+          Cantidad
+        </p>
+        <div
+          class="mt-3 inline-flex items-center rounded-full border border-texto"
+          role="group"
+          aria-labelledby="etiqueta-cantidad"
+        >
+          <button
+            type="button"
+            id="menos"
+            aria-label="Disminuir cantidad"
+            class="size-11 rounded-full text-xl"
+          >
+            −
+          </button>
+          <output id="cantidad" class="w-10 text-center font-semibold" aria-live="polite">
+            1
+          </output>
+          <button
+            type="button"
+            id="mas"
+            aria-label="Aumentar cantidad"
+            class="size-11 rounded-full text-xl"
+          >
+            +
+          </button>
+        </div>
+      </div>
+
+      <div id="contenedor-agregar" class="mt-10 flex flex-wrap items-center gap-4">
+        <Boton type="button" class="w-full sm:w-auto">
+          Agregar al carrito
+        </Boton>
+        <a
+          href="/carrito"
+          id="ir-carrito"
+          class="hidden text-sm font-semibold underline underline-offset-4"
+        >
+          Ver carrito
+        </a>
+      </div>
+      <p
+        id="mensaje-agregado"
+        class="mt-3 hidden text-sm font-semibold text-texto"
+        role="status"
+        aria-live="polite"
+      >
+        Prenda agregada al carrito.
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { agregarAlCarrito, parsearPrecio } from "../../datos/carrito";
+
+  interface ProductoDetalle {
+    id: number;
+    nombre: string;
+    precio: string;
+    precioOferta: string;
+    alt: string;
+    imagen: string;
+    fotoIndice: number;
+  }
+
+  const seccion = document.getElementById("detalle-del-producto");
+  const catalogoCrudo = seccion?.dataset.catalogo;
+  const catalogo: ProductoDetalle[] = catalogoCrudo
+    ? (JSON.parse(catalogoCrudo) as ProductoDetalle[])
+    : [];
+
+  const params = new URLSearchParams(window.location.search);
+  const idUrl = Number(params.get("id"));
+  const productoActual = catalogo.find((item) => item.id === idUrl) ?? catalogo[0];
+  const esOferta = params.get("oferta") === "1" && Boolean(productoActual?.precioOferta);
+
+  const fotos = document.querySelectorAll<HTMLElement>("[data-foto]");
+  const miniaturas = document.querySelectorAll<HTMLButtonElement>("[data-miniatura]");
+
+  const activarFoto = (indiceActivo: number) => {
+    miniaturas.forEach((m) =>
+      m.setAttribute("aria-pressed", String(Number(m.dataset.miniatura) === indiceActivo)),
+    );
+    fotos.forEach((foto) =>
+      foto.classList.toggle("hidden", Number(foto.dataset.foto) !== indiceActivo),
+    );
+  };
+
+  if (productoActual) {
+    const tituloEl = document.getElementById("detalle-nombre");
+    const precioEl = document.getElementById("detalle-precio");
+
+    if (tituloEl) tituloEl.textContent = productoActual.nombre;
+    if (precioEl) {
+      precioEl.textContent = "";
+      if (esOferta && productoActual.precioOferta) {
+        const tachado = document.createElement("s");
+        tachado.className = "mr-2";
+        tachado.textContent = productoActual.precio;
+
+        const actual = document.createElement("span");
+        actual.className = "font-semibold text-texto";
+        actual.textContent = productoActual.precioOferta;
+
+        precioEl.append(tachado, actual);
+      } else {
+        precioEl.textContent = productoActual.precio;
+      }
+    }
+
+    activarFoto(productoActual.fotoIndice);
+  }
+
+  // Galería: la miniatura elegida muestra su foto grande.
+  miniaturas.forEach((miniatura) => {
+    miniatura.addEventListener("click", () => {
+      activarFoto(Number(miniatura.dataset.miniatura));
+    });
+  });
+
+  // Tallas: una sola talla elegida a la vez.
+  const tallas = document.querySelectorAll<HTMLButtonElement>("#tallas button");
+  tallas.forEach((talla) => {
+    talla.addEventListener("click", () => {
+      tallas.forEach((t) => t.setAttribute("aria-pressed", String(t === talla)));
+    });
+  });
+
+  // Cantidad: mínimo 1.
+  const cantidadEl = document.getElementById("cantidad");
+  let valor = 1;
+  const mostrarCantidad = () => {
+    if (cantidadEl) cantidadEl.textContent = String(valor);
+  };
+  document.getElementById("menos")?.addEventListener("click", () => {
+    valor = Math.max(1, valor - 1);
+    mostrarCantidad();
+  });
+  document.getElementById("mas")?.addEventListener("click", () => {
+    valor += 1;
+    mostrarCantidad();
+  });
+
+  // Agregar al carrito.
+  const botonAgregar = document.querySelector<HTMLButtonElement>("#contenedor-agregar button");
+  const irCarrito = document.getElementById("ir-carrito");
+  const mensajeAgregado = document.getElementById("mensaje-agregado");
+
+  botonAgregar?.addEventListener("click", () => {
+    if (!productoActual) return;
+    const tallaActiva =
+      document
+        .querySelector<HTMLButtonElement>('#tallas button[aria-pressed="true"]')
+        ?.textContent?.trim() ?? "M";
+    const precioTexto =
+      esOferta && productoActual.precioOferta ? productoActual.precioOferta : productoActual.precio;
+
+    agregarAlCarrito({
+      id: productoActual.id,
+      nombre: productoActual.nombre,
+      talla: tallaActiva,
+      precio: parsearPrecio(precioTexto),
+      cantidad: valor,
+      imagen: productoActual.imagen,
+      alt: productoActual.alt,
+      oferta: esOferta,
+    });
+
+    if (mensajeAgregado) {
+      mensajeAgregado.textContent = `Agregado: ${productoActual.nombre} (Talla ${tallaActiva} × ${valor}).`;
+      mensajeAgregado.classList.remove("hidden");
+    }
+    irCarrito?.classList.remove("hidden");
+  });
+</script>

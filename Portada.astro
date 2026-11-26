@@ -1,0 +1,34 @@
+---
+/*
+  Portada de Inicio (Hero): banner con "NUEVA TEMPORADA" y botón de compra.
+  Contiene el único <h1> de la página. Textos del plan de marca.
+*/
+import { Image } from "astro:assets";
+import Boton from "../ui/Boton.astro";
+import portada from "../../assets/mifoto2.jpg";
+---
+
+<section id="portada" class="relative isolate overflow-hidden border-b border-borde bg-superficie">
+  <Image
+    src={portada}
+    alt="Modelo de ALESSA con aretes de estrella de mar, de perfil"
+    widths={[800, 1280, 1920]}
+    sizes="100vw"
+    loading="eager"
+    class="absolute inset-0 -z-10 size-full object-cover"
+  />
+  <div class="absolute inset-0 -z-10 bg-fondo/40"></div>
+
+  <div class="mx-auto flex min-h-[28rem] max-w-7xl items-center justify-center px-4 py-16 sm:px-6 md:min-h-[36rem]">
+    <div class="max-w-2xl rounded-tarjeta bg-fondo/90 px-6 py-10 text-center md:px-12" data-revelar>
+      <h1 class="text-4xl leading-tight font-bold md:text-6xl">NUEVA TEMPORADA</h1>
+      <p class="mt-4 text-lg text-texto md:text-xl">
+        Vístete con tu estilo. Ropa cómoda y moderna para tu día a día.
+      </p>
+      <p class="mt-2 text-texto-suave">Descubre nuestra selección</p>
+      <div class="mt-8">
+        <Boton href="/mujer">Comprar ahora</Boton>
+      </div>
+    </div>
+  </div>
+</section>

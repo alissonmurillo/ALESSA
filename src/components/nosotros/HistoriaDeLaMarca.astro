@@ -1,0 +1,29 @@
+---
+/*
+  Historia de la marca. Contiene el <h1> de la página Nosotros.
+  Texto copiado del plan de marca.
+*/
+import { Image } from "astro:assets";
+import foto from "../../assets/mifoto.jpg";
+---
+
+<section id="historia-de-la-marca" class="border-b border-borde bg-fondo">
+  <div class="mx-auto grid max-w-7xl items-center gap-8 px-4 py-14 sm:px-6 md:grid-cols-2 md:gap-12 md:py-20">
+    <div data-revelar>
+      <h1 class="text-4xl font-bold tracking-tight md:text-5xl">Nosotros</h1>
+      <p class="mt-6 text-lg md:text-xl">
+        ALESSA nace para mujeres que quieren sentirse auténticas en cada outfit. Diseños pensados
+        para combinar comodidad, personalidad y actitud.
+      </p>
+    </div>
+    <div class="flex justify-center md:justify-end" data-revelar>
+      <Image
+        src={foto}
+        alt="Modelo de ALESSA sonriendo con una blusa amarilla y estampado de flores"
+        widths={[480, 800]}
+        sizes="(min-width: 768px) 40vw, 90vw"
+        class="aspect-[4/5] w-full max-w-md rounded-tarjeta border border-borde object-cover"
+      />
+    </div>
+  </div>
+</section>

@@ -1,0 +1,31 @@
+---
+/*
+  Misión y visión. POR DEFINIR: el plan no trae estos textos; aquí van dos propuestas
+  armadas solo con palabras de tu plan. Cámbialas por las tuyas en la lista `bloques`.
+*/
+import Seccion from "../ui/Seccion.astro";
+
+const bloques = [
+  {
+    titulo: "Misión",
+    texto: "Ofrecer ropa cómoda y moderna para mujeres jóvenes que buscan ropa con personalidad.",
+  },
+  {
+    titulo: "Visión",
+    texto: "Que cada mujer pueda vestirse con su estilo y sentirse auténtica en cada outfit.",
+  },
+];
+---
+
+<Seccion id="mision-y-vision" titulo="Misión y visión" fondo="superficie">
+  <ul class="grid gap-6 md:grid-cols-2" data-revelar-cascada>
+    {
+      bloques.map((bloque) => (
+        <li class="rounded-tarjeta border border-borde bg-fondo p-6 md:p-8">
+          <h3 class="text-2xl font-bold">{bloque.titulo}</h3>
+          <p class="mt-3 text-lg text-texto-suave">{bloque.texto}</p>
+        </li>
+      ))
+    }
+  </ul>
+</Seccion>
