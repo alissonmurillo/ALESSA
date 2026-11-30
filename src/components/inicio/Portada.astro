@@ -1,34 +1,70 @@
 ---
 /*
-  Portada de Inicio (Hero): banner con "NUEVA TEMPORADA" y botón de compra.
-  Contiene el único <h1> de la página. Textos del plan de marca.
+  Portada de Inicio (Hero): muestra únicamente las imágenes de los productos
+  cambiando de forma fluida cada 0,3 segundos, sin textos visibles.
+  Mantiene el único <h1> de la página de forma accesible (sr-only).
 */
 import { Image } from "astro:assets";
-import Boton from "../ui/Boton.astro";
-import portada from "../../assets/mifoto2.jpg";
+import { productos } from "../../datos/productos";
 ---
 
-<section id="portada" class="relative isolate overflow-hidden border-b border-borde bg-superficie">
-  <Image
-    src={portada}
-    alt="Modelo de ALESSA con aretes de estrella de mar, de perfil"
-    widths={[800, 1280, 1920]}
-    sizes="100vw"
-    loading="eager"
-    class="absolute inset-0 -z-10 size-full object-cover"
-  />
-  <div class="absolute inset-0 -z-10 bg-fondo/40"></div>
+<section id="portada" class="border-b border-borde bg-superficie py-6 md:py-8">
+  <h1 class="sr-only">ALESSA — Galería de prendas</h1>
 
-  <div class="mx-auto flex min-h-[28rem] max-w-7xl items-center justify-center px-4 py-16 sm:px-6 md:min-h-[36rem]">
-    <div class="max-w-2xl rounded-tarjeta bg-fondo/90 px-6 py-10 text-center md:px-12" data-revelar>
-      <h1 class="text-4xl leading-tight font-bold md:text-6xl">NUEVA TEMPORADA</h1>
-      <p class="mt-4 text-lg text-texto md:text-xl">
-        Vístete con tu estilo. Ropa cómoda y moderna para tu día a día.
-      </p>
-      <p class="mt-2 text-texto-suave">Descubre nuestra selección</p>
-      <div class="mt-8">
-        <Boton href="/mujer">Comprar ahora</Boton>
-      </div>
-    </div>
+  <div class="mx-auto max-w-7xl px-4 sm:px-6">
+    <a
+      href="/mujer"
+      aria-label="Explorar catálogo de prendas de ALESSA"
+      class="relative mx-auto block aspect-[3/4] w-full max-w-xs overflow-hidden rounded-tarjeta border border-borde bg-fondo shadow-suave sm:max-w-sm md:max-w-md"
+      id="carrusel-portada"
+    >
+      {productos.map((producto, indice) => (
+        <Image
+          src={producto.imagen}
+          alt={producto.alt}
+          widths={[480, 900]}
+          sizes="(min-width: 768px) 448px, 100vw"
+          loading="eager"
+          data-diapositiva={indice}
+          class:list={[
+            "absolute inset-0 size-full object-cover transition-opacity duration-300 ease-in-out",
+            indice === 0 ? "z-10 opacity-100" : "z-0 opacity-0",
+          ]}
+        />
+      ))}
+    </a>
   </div>
 </section>
+
+<script>
+  const iniciarCarruselPortada = (): void => {
+    const contenedor = document.getElementById("carrusel-portada");
+    if (!contenedor || contenedor.dataset.activo === "true") return;
+
+    const diapositivas = Array.from(
+      contenedor.querySelectorAll<HTMLElement>("[data-diapositiva]"),
+    );
+    if (diapositivas.length <= 1) return;
+
+    contenedor.dataset.activo = "true";
+    let indiceActual = 0;
+
+    window.setInterval(() => {
+      const anterior = diapositivas[indiceActual];
+      indiceActual = (indiceActual + 1) % diapositivas.length;
+      const siguiente = diapositivas[indiceActual];
+
+      anterior?.classList.remove("z-10", "opacity-100");
+      anterior?.classList.add("z-0", "opacity-0");
+
+      siguiente?.classList.remove("z-0", "opacity-0");
+      siguiente?.classList.add("z-10", "opacity-100");
+    }, 300);
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", iniciarCarruselPortada);
+  } else {
+    iniciarCarruselPortada();
+  }
+</script>

@@ -1,10 +1,8 @@
 ---
 /*
-  Catálogo reutilizable (Mujer, Hombre, Nuevas llegadas y Ofertas).
-  Contiene el <h1> de la página. Los filtros y el orden son solo visuales por ahora.
-
-  Uso:  <Catalogo titulo="Mujer" />
-        <Catalogo titulo="Ofertas" oferta />
+  Catálogo reutilizable (Mujer, Nuevas llegadas y Ofertas).
+  Incluye búsqueda por texto, filtros funcionales (categoría, ofertas, precio, talla, color)
+  y opciones ampliadas en "Organizar por".
 */
 import TarjetaProducto from "../ui/TarjetaProducto.astro";
 import { productos } from "../../datos/productos";
@@ -17,18 +15,23 @@ interface Props {
 const { titulo, oferta = false } = Astro.props;
 const clave = titulo.toLowerCase().replace(/\s+/g, "-");
 
-const tallas = ["XS", "S", "M", "L"];
-const colores = [
-  { nombre: "Rosa", clase: "bg-marca" },
-  { nombre: "Rosa claro", clase: "bg-superficie" },
-  { nombre: "Oliva", clase: "bg-borde" },
-  { nombre: "Vino", clase: "bg-texto-suave" },
-  { nombre: "Carbón", clase: "bg-texto" },
-];
+const categorias = ["Todas", "Jeans", "Conjuntos", "Tops", "Básicos", "Calzado"];
+const tallas = ["XS", "S", "M", "L", "36", "37", "38", "39"];
+
+const mapaColores = new Map<string, string>();
+productos.forEach((p) => {
+  p.colores.forEach((c) => {
+    if (!mapaColores.has(c.nombre)) {
+      mapaColores.set(c.nombre, c.clase);
+    }
+  });
+});
+const coloresDisponibles = Array.from(mapaColores, ([nombre, clase]) => ({ nombre, clase }));
+
 const campo = "mt-2 w-full rounded-full border border-borde bg-fondo px-4 py-2 text-sm";
 ---
 
-<section id="catalogo" class="bg-fondo">
+<section id="catalogo" class="bg-fondo" data-solo-ofertas-inicial={oferta ? "true" : "false"}>
   <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-16">
     <h1 class="text-4xl font-bold tracking-tight md:text-5xl" data-revelar>
       {titulo}
@@ -52,28 +55,84 @@ const campo = "mt-2 w-full rounded-full border border-borde bg-fondo px-4 py-2 t
         aria-controls="panel-orden"
         class="rounded-full border border-texto px-4 py-2 text-sm font-semibold"
       >
-        Ordenar
+        Organizar por
       </button>
     </div>
 
-    <div class="mt-6 md:mt-10 md:grid md:grid-cols-[14rem_1fr] md:gap-8">
+    <div class="mt-6 md:mt-10 md:grid md:grid-cols-[15rem_1fr] md:gap-8">
       <aside id="panel-filtros" class="hidden md:block" aria-label="Filtros">
-        <h2 class="font-sans text-lg font-semibold">Filtros</h2>
-        <form class="mt-4 flex flex-col gap-5 rounded-tarjeta border border-borde bg-superficie p-5">
+        <div class="flex items-center justify-between">
+          <h2 class="font-sans text-lg font-semibold">Filtros</h2>
+          <button
+            type="button"
+            id={`limpiar-filtros-${clave}`}
+            data-limpiar-filtros
+            class="text-xs font-semibold text-texto-suave underline underline-offset-4 hover:text-texto"
+          >
+            Limpiar
+          </button>
+        </div>
+
+        <form
+          id={`form-filtros-${clave}`}
+          class="mt-4 flex flex-col gap-5 rounded-tarjeta border border-borde bg-superficie p-5"
+        >
+          <div>
+            <label for={`buscar-${clave}`} class="text-sm font-semibold">
+              Buscar prenda
+            </label>
+            <input
+              id={`buscar-${clave}`}
+              type="search"
+              placeholder="Ej. jeans, blusa, tacones..."
+              data-filtro-buscar
+              class={campo}
+            />
+          </div>
+
           <div>
             <label for={`categoria-${clave}`} class="text-sm font-semibold">
               Categoría
             </label>
-            <select id={`categoria-${clave}`} class={campo}>
-              <option>Todas</option>
+            <select id={`categoria-${clave}`} data-filtro-categoria class={campo}>
+              {categorias.map((cat) => (
+                <option value={cat}>{cat}</option>
+              ))}
             </select>
           </div>
+
+          <div>
+            <label for={`oferta-${clave}`} class="text-sm font-semibold">
+              Ofertas
+            </label>
+            <select id={`oferta-${clave}`} data-filtro-oferta class={campo}>
+              <option value="todas" selected={!oferta}>
+                Todas las prendas
+              </option>
+              <option value="solo-ofertas" selected={oferta}>
+                Solo con descuento
+              </option>
+            </select>
+          </div>
+
+          <div>
+            <label for={`precio-${clave}`} class="text-sm font-semibold">
+              Precio
+            </label>
+            <select id={`precio-${clave}`} data-filtro-precio class={campo}>
+              <option value="todos">Todos los precios</option>
+              <option value="hasta-40">Hasta $40.00</option>
+              <option value="40-55">$40.00 – $55.00</option>
+              <option value="mas-55">Más de $55.00</option>
+            </select>
+          </div>
+
           <fieldset>
             <legend class="text-sm font-semibold">Talla</legend>
             <div class="mt-2 flex flex-wrap gap-2">
               {tallas.map((talla) => (
                 <label class="cursor-pointer">
-                  <input type="checkbox" class="peer sr-only" />
+                  <input type="checkbox" value={talla} data-filtro-talla class="peer sr-only" />
                   <span class="inline-block rounded-full border border-texto bg-fondo px-3 py-1 text-sm peer-checked:bg-texto peer-checked:text-fondo peer-focus-visible:outline-3">
                     {talla}
                   </span>
@@ -81,20 +140,18 @@ const campo = "mt-2 w-full rounded-full border border-borde bg-fondo px-4 py-2 t
               ))}
             </div>
           </fieldset>
-          <div>
-            <label for={`precio-${clave}`} class="text-sm font-semibold">
-              Precio
-            </label>
-            <select id={`precio-${clave}`} class={campo}>
-              <option>Todos</option>
-            </select>
-          </div>
+
           <fieldset>
             <legend class="text-sm font-semibold">Color</legend>
             <div class="mt-2 flex flex-wrap gap-3">
-              {colores.map((color) => (
-                <label class="cursor-pointer">
-                  <input type="checkbox" class="peer sr-only" />
+              {coloresDisponibles.map((color) => (
+                <label class="cursor-pointer" title={color.nombre}>
+                  <input
+                    type="checkbox"
+                    value={color.nombre}
+                    data-filtro-color
+                    class="peer sr-only"
+                  />
                   <span class="sr-only">{color.nombre}</span>
                   <span
                     class:list={[
@@ -111,24 +168,110 @@ const campo = "mt-2 w-full rounded-full border border-borde bg-fondo px-4 py-2 t
       </aside>
 
       <div class="mt-6 md:mt-0">
-        <div id="panel-orden" class="hidden md:flex md:justify-end">
-          <div class="w-full md:w-64">
-            <label for={`orden-${clave}`} class="text-sm font-semibold">
-              Ordenar por
-            </label>
-            <select id={`orden-${clave}`} class={campo}>
-              <option>Más recientes</option>
-            </select>
+        <div
+          id="panel-orden"
+          class="hidden rounded-tarjeta border border-borde bg-superficie p-4 md:flex md:flex-wrap md:items-end md:justify-between md:gap-4"
+        >
+          <p class="text-sm font-semibold text-texto-suave" data-contador-resultados>
+            Mostrando {productos.length} prendas
+          </p>
+
+          <div class="mt-3 grid gap-3 sm:grid-cols-3 md:mt-0 md:flex md:items-end md:gap-3">
+            <div>
+              <label for={`orden-categoria-${clave}`} class="text-xs font-semibold uppercase">
+                Categoría
+              </label>
+              <select
+                id={`orden-categoria-${clave}`}
+                data-organizar-categoria
+                class="mt-1 w-full rounded-full border border-borde bg-fondo px-3 py-2 text-sm"
+              >
+                {categorias.map((cat) => (
+                  <option value={cat}>{cat}</option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label for={`orden-precio-${clave}`} class="text-xs font-semibold uppercase">
+                Precio
+              </label>
+              <select
+                id={`orden-precio-${clave}`}
+                data-organizar-precio
+                class="mt-1 w-full rounded-full border border-borde bg-fondo px-3 py-2 text-sm"
+              >
+                <option value="todos">Todos</option>
+                <option value="hasta-40">Hasta $40.00</option>
+                <option value="40-55">$40.00 – $55.00</option>
+                <option value="mas-55">Más de $55.00</option>
+              </select>
+            </div>
+
+            <div>
+              <label for={`orden-${clave}`} class="text-xs font-semibold uppercase">
+                Organizar por
+              </label>
+              <select
+                id={`orden-${clave}`}
+                data-organizar-orden
+                class="mt-1 w-full rounded-full border border-borde bg-fondo px-3 py-2 text-sm"
+              >
+                <option value="recientes">Más recientes</option>
+                <option value="ofertas">Ofertas primero</option>
+                <option value="precio-asc">Precio: menor a mayor</option>
+                <option value="precio-desc">Precio: mayor a menor</option>
+                <option value="nombre-asc">Nombre: A - Z</option>
+                <option value="nombre-desc">Nombre: Z - A</option>
+              </select>
+            </div>
           </div>
         </div>
 
-        <ul class="mt-6 grid grid-cols-2 gap-4 md:gap-6 lg:grid-cols-3" data-revelar-cascada>
-          {productos.map((producto) => (
-            <li>
-              <TarjetaProducto producto={producto} oferta={oferta} />
-            </li>
-          ))}
+        <ul
+          id={`lista-productos-${clave}`}
+          data-lista-productos
+          class="mt-6 grid grid-cols-2 gap-4 md:gap-6 lg:grid-cols-3"
+          data-revelar-cascada
+        >
+          {productos.map((producto, indice) => {
+            const precioFinal =
+              oferta && producto.precioOferta
+                ? Number.parseFloat(producto.precioOferta.replace(/[^0-9.]/g, ""))
+                : producto.precioNumerico;
+
+            return (
+              <li
+                data-item-producto
+                data-indice-original={indice}
+                data-nombre={producto.nombre.toLowerCase()}
+                data-categoria={producto.categoria}
+                data-precio={precioFinal}
+                data-oferta={producto.precioOferta ? "true" : "false"}
+                data-tallas={producto.tallas.join(",")}
+                data-colores={producto.colores.map((c) => c.nombre).join(",")}
+              >
+                <TarjetaProducto producto={producto} oferta={oferta && Boolean(producto.precioOferta)} />
+              </li>
+            );
+          })}
         </ul>
+
+        <div
+          data-sin-resultados
+          class="mt-8 hidden rounded-tarjeta border border-borde bg-superficie p-8 text-center"
+        >
+          <p class="text-base font-semibold">
+            No encontramos prendas con esos filtros.
+          </p>
+          <button
+            type="button"
+            data-limpiar-filtros
+            class="mt-4 rounded-full border border-texto bg-fondo px-5 py-2 text-sm font-semibold hover:bg-texto hover:text-fondo"
+          >
+            Mostrar todas las prendas
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -142,4 +285,163 @@ const campo = "mt-2 w-full rounded-full border border-borde bg-fondo px-4 py-2 t
       boton.setAttribute("aria-expanded", String(!oculto));
     });
   });
+
+  const seccion = document.getElementById("catalogo");
+  if (seccion) {
+    const lista = seccion.querySelector<HTMLUListElement>("[data-lista-productos]");
+    const items = lista
+      ? Array.from(lista.querySelectorAll<HTMLLIElement>("[data-item-producto]"))
+      : [];
+    const contador = seccion.querySelector<HTMLElement>("[data-contador-resultados]");
+    const sinResultados = seccion.querySelector<HTMLElement>("[data-sin-resultados]");
+
+    const inputBuscar = seccion.querySelector<HTMLInputElement>("[data-filtro-buscar]");
+    const selectCategoria = seccion.querySelector<HTMLSelectElement>("[data-filtro-categoria]");
+    const selectOferta = seccion.querySelector<HTMLSelectElement>("[data-filtro-oferta]");
+    const selectPrecio = seccion.querySelector<HTMLSelectElement>("[data-filtro-precio]");
+    const checksTalla = Array.from(
+      seccion.querySelectorAll<HTMLInputElement>("[data-filtro-talla]"),
+    );
+    const checksColor = Array.from(
+      seccion.querySelectorAll<HTMLInputElement>("[data-filtro-color]"),
+    );
+
+    const orgCategoria = seccion.querySelector<HTMLSelectElement>("[data-organizar-categoria]");
+    const orgPrecio = seccion.querySelector<HTMLSelectElement>("[data-organizar-precio]");
+    const orgOrden = seccion.querySelector<HTMLSelectElement>("[data-organizar-orden]");
+
+    const esOfertaInicial = seccion.dataset.soloOfertasInicial === "true";
+
+    // Aplicar categoría si viene en la URL (?categoria=Jeans)
+    const params = new URLSearchParams(window.location.search);
+    const categoriaUrl = params.get("categoria");
+    if (categoriaUrl && selectCategoria && orgCategoria) {
+      const existe = Array.from(selectCategoria.options).some(
+        (opt) => opt.value.toLowerCase() === categoriaUrl.toLowerCase(),
+      );
+      if (existe) {
+        const valorExacto =
+          Array.from(selectCategoria.options).find(
+            (opt) => opt.value.toLowerCase() === categoriaUrl.toLowerCase(),
+          )?.value ?? "Todas";
+        selectCategoria.value = valorExacto;
+        orgCategoria.value = valorExacto;
+      }
+    }
+
+    const coincidePrecio = (precio: number, rango: string): boolean => {
+      if (rango === "hasta-40") return precio <= 40;
+      if (rango === "40-55") return precio > 40 && precio <= 55;
+      if (rango === "mas-55") return precio > 55;
+      return true;
+    };
+
+    const aplicarFiltrosYOrden = (): void => {
+      const texto = (inputBuscar?.value ?? "").trim().toLowerCase();
+      const categoria = selectCategoria?.value ?? "Todas";
+      const soloOferta = selectOferta?.value === "solo-ofertas";
+      const rangoPrecio = selectPrecio?.value ?? "todos";
+      const tallasActivas = checksTalla.filter((c) => c.checked).map((c) => c.value);
+      const coloresActivos = checksColor.filter((c) => c.checked).map((c) => c.value);
+      const criterioOrden = orgOrden?.value ?? "recientes";
+
+      let visibles = 0;
+
+      const ordenados = [...items].sort((a, b) => {
+        const precioA = Number(a.dataset.precio ?? 0);
+        const precioB = Number(b.dataset.precio ?? 0);
+        const nombreA = a.dataset.nombre ?? "";
+        const nombreB = b.dataset.nombre ?? "";
+        const ofertaA = a.dataset.oferta === "true" ? 1 : 0;
+        const ofertaB = b.dataset.oferta === "true" ? 1 : 0;
+        const indiceA = Number(a.dataset.indiceOriginal ?? 0);
+        const indiceB = Number(b.dataset.indiceOriginal ?? 0);
+
+        if (criterioOrden === "ofertas") return ofertaB - ofertaA || indiceA - indiceB;
+        if (criterioOrden === "precio-asc") return precioA - precioB;
+        if (criterioOrden === "precio-desc") return precioB - precioA;
+        if (criterioOrden === "nombre-asc") return nombreA.localeCompare(nombreB, "es");
+        if (criterioOrden === "nombre-desc") return nombreB.localeCompare(nombreA, "es");
+        return indiceA - indiceB;
+      });
+
+      ordenados.forEach((item) => {
+        lista?.appendChild(item);
+
+        const nombre = item.dataset.nombre ?? "";
+        const catItem = item.dataset.categoria ?? "";
+        const precioItem = Number(item.dataset.precio ?? 0);
+        const tieneOferta = item.dataset.oferta === "true";
+        const tallasItem = (item.dataset.tallas ?? "").split(",");
+        const coloresItem = (item.dataset.colores ?? "").split(",");
+
+        const pasaTexto =
+          !texto || nombre.includes(texto) || catItem.toLowerCase().includes(texto);
+        const pasaCategoria = categoria === "Todas" || catItem === categoria;
+        const pasaOferta = !soloOferta || tieneOferta;
+        const pasaPrecio = coincidePrecio(precioItem, rangoPrecio);
+        const pasaTalla =
+          tallasActivas.length === 0 || tallasActivas.some((t) => tallasItem.includes(t));
+        const pasaColor =
+          coloresActivos.length === 0 || coloresActivos.some((c) => coloresItem.includes(c));
+
+        const mostrar =
+          pasaTexto && pasaCategoria && pasaOferta && pasaPrecio && pasaTalla && pasaColor;
+        item.classList.toggle("hidden", !mostrar);
+        if (mostrar) visibles += 1;
+      });
+
+      if (contador) {
+        contador.textContent =
+          visibles === 1 ? "Mostrando 1 prenda" : `Mostrando ${visibles} prendas`;
+      }
+      sinResultados?.classList.toggle("hidden", visibles > 0);
+    };
+
+    // Sincronizar controles entre "Filtros" y "Organizar por"
+    selectCategoria?.addEventListener("change", () => {
+      if (orgCategoria) orgCategoria.value = selectCategoria.value;
+      aplicarFiltrosYOrden();
+    });
+    orgCategoria?.addEventListener("change", () => {
+      if (selectCategoria) selectCategoria.value = orgCategoria.value;
+      aplicarFiltrosYOrden();
+    });
+
+    selectPrecio?.addEventListener("change", () => {
+      if (orgPrecio) orgPrecio.value = selectPrecio.value;
+      aplicarFiltrosYOrden();
+    });
+    orgPrecio?.addEventListener("change", () => {
+      if (selectPrecio) selectPrecio.value = orgPrecio.value;
+      aplicarFiltrosYOrden();
+    });
+
+    inputBuscar?.addEventListener("input", aplicarFiltrosYOrden);
+    selectOferta?.addEventListener("change", aplicarFiltrosYOrden);
+    orgOrden?.addEventListener("change", aplicarFiltrosYOrden);
+    checksTalla.forEach((c) => c.addEventListener("change", aplicarFiltrosYOrden));
+    checksColor.forEach((c) => c.addEventListener("change", aplicarFiltrosYOrden));
+
+    seccion.querySelectorAll<HTMLButtonElement>("[data-limpiar-filtros]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (inputBuscar) inputBuscar.value = "";
+        if (selectCategoria) selectCategoria.value = "Todas";
+        if (orgCategoria) orgCategoria.value = "Todas";
+        if (selectOferta) selectOferta.value = esOfertaInicial ? "solo-ofertas" : "todas";
+        if (selectPrecio) selectPrecio.value = "todos";
+        if (orgPrecio) orgPrecio.value = "todos";
+        if (orgOrden) orgOrden.value = "recientes";
+        checksTalla.forEach((c) => {
+          c.checked = false;
+        });
+        checksColor.forEach((c) => {
+          c.checked = false;
+        });
+        aplicarFiltrosYOrden();
+      });
+    });
+
+    aplicarFiltrosYOrden();
+  }
 </script>

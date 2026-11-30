@@ -1,6 +1,7 @@
 ---
 /*
-  Detalle del producto: galería, nombre, precio, tallas, cantidad y botón para agregar al carrito.
+  Detalle del producto: galería, nombre, precio, colores disponibles por prenda,
+  tallas, cantidad y botón para agregar al carrito.
   Lee ?id=... (y &oferta=1 si viene de Ofertas) de la URL.
 */
 import { Image, getImage } from "astro:assets";
@@ -8,21 +9,21 @@ import Boton from "../ui/Boton.astro";
 import { productos } from "../../datos/productos";
 
 const producto = productos[0];
-const galeria = productos.slice(0, 3);
-const tallas = ["XS", "S", "M", "L"];
 
 const catalogoSerializado = await Promise.all(
   productos.map(async (item, indice) => {
     const mini = await getImage({ src: item.imagen, width: 320 });
-    const indiceFoto = galeria.findIndex((g) => g.imagen.src === item.imagen.src);
     return {
       id: item.id,
       nombre: item.nombre,
+      categoria: item.categoria,
       precio: item.precio,
       precioOferta: item.precioOferta ?? "",
       alt: item.alt,
       imagen: mini.src,
-      fotoIndice: indiceFoto >= 0 ? indiceFoto : indice % galeria.length,
+      fotoIndice: indice,
+      tallas: item.tallas,
+      colores: item.colores,
     };
   }),
 );
@@ -36,7 +37,7 @@ const catalogoSerializado = await Promise.all(
   <div class="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-2 md:gap-12 md:py-16">
     <div data-revelar>
       <div class="overflow-hidden rounded-tarjeta border border-borde bg-superficie">
-        {galeria.map((foto, indice) => (
+        {productos.map((foto, indice) => (
           <Image
             src={foto.imagen}
             alt={foto.alt}
@@ -48,13 +49,13 @@ const catalogoSerializado = await Promise.all(
           />
         ))}
       </div>
-      <ul class="mt-4 flex gap-3">
-        {galeria.map((foto, indice) => (
+      <ul class="mt-4 flex flex-wrap gap-3">
+        {productos.map((foto, indice) => (
           <li>
             <button
               type="button"
               data-miniatura={indice}
-              aria-label={`Ver foto ${indice + 1}`}
+              aria-label={`Ver ${foto.nombre}`}
               aria-pressed={indice === 0 ? "true" : "false"}
               class="overflow-hidden rounded-tarjeta border border-borde aria-pressed:border-2 aria-pressed:border-texto"
             >
@@ -72,7 +73,10 @@ const catalogoSerializado = await Promise.all(
     </div>
 
     <div data-revelar>
-      <h1 id="detalle-nombre" class="text-3xl font-bold tracking-tight md:text-4xl">
+      <p id="detalle-categoria" class="text-xs font-semibold tracking-widest text-texto-suave uppercase">
+        {producto.categoria}
+      </p>
+      <h1 id="detalle-nombre" class="mt-1 text-3xl font-bold tracking-tight md:text-4xl">
         {producto.nombre}
       </h1>
       <p id="detalle-precio" class="mt-2 text-2xl text-texto-suave">
@@ -81,9 +85,30 @@ const catalogoSerializado = await Promise.all(
       <p class="mt-4 text-lg">Ropa cómoda y moderna para tu día a día.</p>
 
       <fieldset class="mt-8">
+        <legend class="text-sm font-semibold">
+          Color: <span id="color-seleccionado" class="font-normal text-texto-suave">{producto.colores[0]?.nombre}</span>
+        </legend>
+        <div class="mt-3 flex flex-wrap gap-3" id="colores-producto">
+          {producto.colores.map((color, indice) => (
+            <button
+              type="button"
+              data-color={color.nombre}
+              aria-label={`Color ${color.nombre}`}
+              aria-pressed={indice === 0 ? "true" : "false"}
+              title={color.nombre}
+              class:list={[
+                "size-8 rounded-full border border-texto aria-pressed:outline-3 aria-pressed:outline-offset-2 aria-pressed:outline-texto",
+                color.clase,
+              ]}
+            />
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset class="mt-8">
         <legend class="text-sm font-semibold">Seleccionar talla</legend>
         <div class="mt-3 flex flex-wrap gap-3" id="tallas">
-          {tallas.map((talla, indice) => (
+          {producto.tallas.map((talla, indice) => (
             <button
               type="button"
               aria-pressed={indice === 0 ? "true" : "false"}
@@ -153,14 +178,22 @@ const catalogoSerializado = await Promise.all(
 <script>
   import { agregarAlCarrito, parsearPrecio } from "../../datos/carrito";
 
+  interface ColorDetalle {
+    nombre: string;
+    clase: string;
+  }
+
   interface ProductoDetalle {
     id: number;
     nombre: string;
+    categoria: string;
     precio: string;
     precioOferta: string;
     alt: string;
     imagen: string;
     fotoIndice: number;
+    tallas: string[];
+    colores: ColorDetalle[];
   }
 
   const seccion = document.getElementById("detalle-del-producto");
@@ -186,10 +219,63 @@ const catalogoSerializado = await Promise.all(
     );
   };
 
+  const renderizarColores = (colores: ColorDetalle[]) => {
+    const contenedor = document.getElementById("colores-producto");
+    const etiqueta = document.getElementById("color-seleccionado");
+    if (!contenedor) return;
+
+    contenedor.textContent = "";
+    colores.forEach((color, indice) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.dataset.color = color.nombre;
+      btn.title = color.nombre;
+      btn.setAttribute("aria-label", `Color ${color.nombre}`);
+      btn.setAttribute("aria-pressed", indice === 0 ? "true" : "false");
+      btn.className = `size-8 rounded-full border border-texto aria-pressed:outline-3 aria-pressed:outline-offset-2 aria-pressed:outline-texto ${color.clase}`;
+
+      btn.addEventListener("click", () => {
+        contenedor
+          .querySelectorAll<HTMLButtonElement>("button")
+          .forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+        if (etiqueta) etiqueta.textContent = color.nombre;
+      });
+
+      contenedor.appendChild(btn);
+    });
+
+    if (etiqueta) etiqueta.textContent = colores[0]?.nombre ?? "";
+  };
+
+  const renderizarTallas = (tallasLista: string[]) => {
+    const contenedor = document.getElementById("tallas");
+    if (!contenedor) return;
+
+    contenedor.textContent = "";
+    tallasLista.forEach((talla, indice) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = talla;
+      btn.setAttribute("aria-pressed", indice === 0 ? "true" : "false");
+      btn.className =
+        "min-w-12 rounded-full border border-texto bg-fondo px-4 py-2 text-sm font-semibold aria-pressed:bg-texto aria-pressed:text-fondo";
+
+      btn.addEventListener("click", () => {
+        contenedor
+          .querySelectorAll<HTMLButtonElement>("button")
+          .forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+      });
+
+      contenedor.appendChild(btn);
+    });
+  };
+
   if (productoActual) {
+    const categoriaEl = document.getElementById("detalle-categoria");
     const tituloEl = document.getElementById("detalle-nombre");
     const precioEl = document.getElementById("detalle-precio");
 
+    if (categoriaEl) categoriaEl.textContent = productoActual.categoria;
     if (tituloEl) tituloEl.textContent = productoActual.nombre;
     if (precioEl) {
       precioEl.textContent = "";
@@ -209,20 +295,14 @@ const catalogoSerializado = await Promise.all(
     }
 
     activarFoto(productoActual.fotoIndice);
+    renderizarColores(productoActual.colores);
+    renderizarTallas(productoActual.tallas);
   }
 
   // Galería: la miniatura elegida muestra su foto grande.
   miniaturas.forEach((miniatura) => {
     miniatura.addEventListener("click", () => {
       activarFoto(Number(miniatura.dataset.miniatura));
-    });
-  });
-
-  // Tallas: una sola talla elegida a la vez.
-  const tallas = document.querySelectorAll<HTMLButtonElement>("#tallas button");
-  tallas.forEach((talla) => {
-    talla.addEventListener("click", () => {
-      tallas.forEach((t) => t.setAttribute("aria-pressed", String(t === talla)));
     });
   });
 
@@ -252,6 +332,9 @@ const catalogoSerializado = await Promise.all(
       document
         .querySelector<HTMLButtonElement>('#tallas button[aria-pressed="true"]')
         ?.textContent?.trim() ?? "M";
+    const colorActivo =
+      document.querySelector<HTMLButtonElement>('#colores-producto button[aria-pressed="true"]')
+        ?.dataset.color ?? "";
     const precioTexto =
       esOferta && productoActual.precioOferta ? productoActual.precioOferta : productoActual.precio;
 
@@ -259,6 +342,7 @@ const catalogoSerializado = await Promise.all(
       id: productoActual.id,
       nombre: productoActual.nombre,
       talla: tallaActiva,
+      color: colorActivo,
       precio: parsearPrecio(precioTexto),
       cantidad: valor,
       imagen: productoActual.imagen,
@@ -267,7 +351,8 @@ const catalogoSerializado = await Promise.all(
     });
 
     if (mensajeAgregado) {
-      mensajeAgregado.textContent = `Agregado: ${productoActual.nombre} (Talla ${tallaActiva} × ${valor}).`;
+      const textoColor = colorActivo ? `, Color ${colorActivo}` : "";
+      mensajeAgregado.textContent = `Agregado: ${productoActual.nombre} (Talla ${tallaActiva}${textoColor} × ${valor}).`;
       mensajeAgregado.classList.remove("hidden");
     }
     irCarrito?.classList.remove("hidden");

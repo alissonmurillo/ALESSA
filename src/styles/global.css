@@ -50,6 +50,7 @@
   --color-borde: #7a7d3e; /* líneas y bordes */
   --color-marca: #ed809d; /* color principal: botones y resaltados */
   --color-marca-contraste: #2b2b2b; /* texto encima de marca */
+  --color-acento: #c9c769; /* etiquetas "Oferta" y detalles */
 
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-titulo: "Playfair Display SC", ui-serif, Georgia, serif;
@@ -59,7 +60,69 @@
 }
 
 /* ---------------------------------------------------------------
-   3. Estilos base
+   3. Utilidades para muestras de color de prendas y franja móvil
+   --------------------------------------------------------------- */
+
+@utility swatch-crema {
+  background-color: #f5efe6;
+}
+
+@utility swatch-negro {
+  background-color: #1f1f1f;
+}
+
+@utility swatch-blanco {
+  background-color: #ffffff;
+}
+
+@utility swatch-beige {
+  background-color: #d8c3a5;
+}
+
+@utility swatch-azul {
+  background-color: #2f558c;
+}
+
+@utility swatch-celeste {
+  background-color: #8bb8e8;
+}
+
+@utility swatch-azul-oscuro {
+  background-color: #1c2f4f;
+}
+
+@utility swatch-vino {
+  background-color: #5c1a24;
+}
+
+@utility swatch-nude {
+  background-color: #e3c1a8;
+}
+
+@utility swatch-cafe {
+  background-color: #6f4e37;
+}
+
+@keyframes alessa-marquesina {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.franja-marquesina {
+  animation: alessa-marquesina 16s linear infinite;
+  will-change: transform;
+}
+
+.franja-marquesina:hover {
+  animation-play-state: paused;
+}
+
+/* ---------------------------------------------------------------
+   4. Estilos base
    --------------------------------------------------------------- */
 
 @layer base {
@@ -97,4 +160,3 @@
     opacity: 0;
   }
 }
---color-acento: #c9c769; /* etiquetas "Oferta" y detalles */

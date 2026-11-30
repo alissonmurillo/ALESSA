@@ -6,6 +6,7 @@ export interface ItemCarrito {
   id: number;
   nombre: string;
   talla: string;
+  color?: string;
   precio: number;
   cantidad: number;
   imagen: string;
@@ -42,6 +43,7 @@ export function agregarAlCarrito(nuevo: ItemCarrito): void {
     (item) =>
       item.id === nuevo.id &&
       item.talla === nuevo.talla &&
+      (item.color ?? "") === (nuevo.color ?? "") &&
       Boolean(item.oferta) === Boolean(nuevo.oferta),
   );
 
