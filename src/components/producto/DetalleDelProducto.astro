@@ -73,7 +73,10 @@ const catalogoSerializado = await Promise.all(
     </div>
 
     <div data-revelar>
-      <p id="detalle-categoria" class="text-xs font-semibold tracking-widest text-texto-suave uppercase">
+      <p
+        id="detalle-categoria"
+        class="text-xs font-semibold tracking-widest text-texto-suave uppercase"
+      >
         {producto.categoria}
       </p>
       <h1 id="detalle-nombre" class="mt-1 text-3xl font-bold tracking-tight md:text-4xl">
@@ -86,7 +89,10 @@ const catalogoSerializado = await Promise.all(
 
       <fieldset class="mt-8">
         <legend class="text-sm font-semibold">
-          Color: <span id="color-seleccionado" class="font-normal text-texto-suave">{producto.colores[0]?.nombre}</span>
+          Color:{" "}
+          <span id="color-seleccionado" class="font-normal text-texto-suave">
+            {producto.colores[0]?.nombre}
+          </span>
         </legend>
         <div class="mt-3 flex flex-wrap gap-3" id="colores-producto">
           {producto.colores.map((color, indice) => (

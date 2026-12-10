@@ -29,3 +29,5 @@ export const sitio = {
     { texto: "Contacto", href: "/contacto" },
   ],
 };
+
+export const redes = sitio.redes;

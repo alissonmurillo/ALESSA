@@ -41,9 +41,7 @@ import { productos } from "../../datos/productos";
     const contenedor = document.getElementById("carrusel-portada");
     if (!contenedor || contenedor.dataset.activo === "true") return;
 
-    const diapositivas = Array.from(
-      contenedor.querySelectorAll<HTMLElement>("[data-diapositiva]"),
-    );
+    const diapositivas = Array.from(contenedor.querySelectorAll<HTMLElement>("[data-diapositiva]"));
     if (diapositivas.length <= 1) return;
 
     contenedor.dataset.activo = "true";

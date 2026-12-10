@@ -251,7 +251,10 @@ const campo = "mt-2 w-full rounded-full border border-borde bg-fondo px-4 py-2 t
                 data-tallas={producto.tallas.join(",")}
                 data-colores={producto.colores.map((c) => c.nombre).join(",")}
               >
-                <TarjetaProducto producto={producto} oferta={oferta && Boolean(producto.precioOferta)} />
+                <TarjetaProducto
+                  producto={producto}
+                  oferta={oferta && Boolean(producto.precioOferta)}
+                />
               </li>
             );
           })}
@@ -261,9 +264,7 @@ const campo = "mt-2 w-full rounded-full border border-borde bg-fondo px-4 py-2 t
           data-sin-resultados
           class="mt-8 hidden rounded-tarjeta border border-borde bg-superficie p-8 text-center"
         >
-          <p class="text-base font-semibold">
-            No encontramos prendas con esos filtros.
-          </p>
+          <p class="text-base font-semibold">No encontramos prendas con esos filtros.</p>
           <button
             type="button"
             data-limpiar-filtros
@@ -375,8 +376,7 @@ const campo = "mt-2 w-full rounded-full border border-borde bg-fondo px-4 py-2 t
         const tallasItem = (item.dataset.tallas ?? "").split(",");
         const coloresItem = (item.dataset.colores ?? "").split(",");
 
-        const pasaTexto =
-          !texto || nombre.includes(texto) || catItem.toLowerCase().includes(texto);
+        const pasaTexto = !texto || nombre.includes(texto) || catItem.toLowerCase().includes(texto);
         const pasaCategoria = categoria === "Todas" || catItem === categoria;
         const pasaOferta = !soloOferta || tieneOferta;
         const pasaPrecio = coincidePrecio(precioItem, rangoPrecio);
